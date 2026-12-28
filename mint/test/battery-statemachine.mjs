@@ -1,3 +1,4 @@
+// © 2026 sun-dive — Apache License 2.0 (see LICENSE).
 /* State machine v3 — 9 fields, pan, restart, derived bounds.
    Built with a DEPTH-TRACKING assembler: every reference to a value is by NAME, and the OP_PICK
    offset is computed from the live stack model. Hand-counting depths caused two bugs today. */

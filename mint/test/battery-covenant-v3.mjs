@@ -1,3 +1,4 @@
+// © 2026 sun-dive — Apache License 2.0 (see LICENSE).
 /* THE BATTERY — full covenant, 9 state fields, 2^32. Split → state machine v3 → rebuild → compare. */
 const SDK='/home/sundive/Documents/GitHub/grafverse/mint/node_modules/@bsv/sdk/dist/esm/';
 const { LockingScript, UnlockingScript, Spend, OP } = await import(SDK+'src/script/index.js');
