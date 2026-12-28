@@ -2761,12 +2761,13 @@ if(window.GVStore){ try{
       location.href = WALLET_URL + '?acquire=' + encodeURIComponent(data.id) + '&return=' + encodeURIComponent(ret);
     }catch(e){ const r=importScene(bytes); _kNote().textContent='Loaded free content from '+fname+'. (Couldn’t reach the wallet: '+(e.message||e)+')'; }
   }
-  async function reassembleFile(b64, acquired){                                          // back from the wallet → rebuild the shared world from the stashed .bmf
+  async function reassembleFile(b64, acquired, unpaid){                                  // back from the wallet → rebuild the shared world from the stashed .bmf: every owned layer when all are yours, all but the unpaid ones when the wallet names them, else the free content only
     let bytes; try{ bytes=b64ToBytes(b64); }catch(_){ return; }
+    unpaid=unpaid||[];
     try{
-      if(acquired){ const GM=await loadGrafmint(); const provider=new GM.WalletProvider('');
-        const rr=await importMembersWorld(BMF.scene.unpack(bytes), GM, provider);        // free inline + fetch the now-owned members + composite
-        saveWorld(); _kNote().textContent='Loaded the shared world — free content + '+rr.members+' owned paint layer'+(rr.members===1?'':'s')+'.';
+      if(acquired || unpaid.length){ const GM=await loadGrafmint(); const provider=new GM.WalletProvider('');
+        const rr=await importMembersWorld(BMF.scene.unpack(bytes), GM, provider, new Set(unpaid));   // free inline + fetch each owned member but the unpaid ones + composite
+        saveWorld(); _kNote().textContent='Loaded the shared world — free content + '+rr.members+' owned paint layer'+(rr.members===1?'':'s')+'.'+(rr.left?' '+rr.left+' not yours yet, left out.':'');
       } else { const rr=importScene(bytes); _kNote().textContent='Loaded the free content only ('+rr.shapes+' shape'+(rr.shapes===1?'':'s')+') — owned paint not acquired.'; }
     }catch(e){ try{ importScene(bytes); }catch(_){}; _kNote().textContent='Loaded free content (owned-paint load failed: '+(e.message||e)+').'; }
   }
@@ -3429,14 +3430,15 @@ if(window.GVStore){ try{
   }
 
   // ── Stage 3: import a MEMBERS world — each member is a paint-atom (a one-shape scene) → fetch it, rebuild the shape, set its txid ──
-  async function importMembersWorld(dec, GM, provider){
+  async function importMembersWorld(dec, GM, provider, skip){                              // skip: the members to leave out, the layers not paid for
     _provenance=[]; clearShapes();
     _wipeGround();         // wipe ground
     (dec.ground||[]).forEach(stroke=>{ colorIdx=stroke.c; seedRand(stroke.seed>>>0); lastPx=null; dwell=0; { const _rg=_grounds[stroke.g||0]; _gctx=_rg.ctx; _gtex=_rg.tex; }
       for(const d of stroke.dabs) spray({x:d[0], y:d[1]}); groundStrokes.push(stroke); });
     (dec.shapes||[]).forEach(rec=>{ try{ addShapeFromData(recordToShape(rec)); }catch(e){} });   // FREE inline shapes (crystals / geometry) — always load, no ownership
-    const mem=dec.members||[]; let n=0;
+    const mem=dec.members||[]; let n=0, left=0;
     for(let k=0;k<mem.length;k++){
+      if(skip && skip.has(String(mem[k].tx||'').toLowerCase())){ left++; continue; }          // not paid for → not fetched; free and owned layers load
       _kNote().textContent='Loading owned paint '+(k+1)+' / '+mem.length+'…';
       try{
         const a=await loadAtomCached(GM, provider, mem[k].tx);                               // cache-first · fetch the paint-LAYER atom (a one-solid scene: free geometry + one layer's strokes)
@@ -3449,7 +3451,7 @@ if(window.GVStore){ try{
         n++;
       }catch(e){}
     }
-    return { shapes:n, ground:(dec.ground||[]).length, members:n };
+    return { shapes:n, ground:(dec.ground||[]).length, members:n, left };
   }
   function findSolidAt(sd){ const P=sd.p; for(const m of bShapes){ const u=m.userData;      // an already-loaded solid at this transform (all paint layers of one solid share geometry+transform)
     if(u.painted && u.type===sd.t && Math.abs(m.position.x-P[0])<0.02 && Math.abs(m.position.y-P[1])<0.02 && Math.abs(m.position.z-P[2])<0.02) return m; } return null; }
@@ -3652,7 +3654,8 @@ if(window.GVStore){ try{
       openKeep(); loadFromChain(_bought.toLowerCase(), true); }
     else if(_resume){ _welcomeBack(); try{ history.replaceState(null,'',location.pathname); }catch(_){} }
     else if(_p.get('fileloaded')!=null){ _welcomeBack(); try{ history.replaceState(null,'',location.pathname); }catch(_){}    // back from the wallet acquire → rebuild the shared world from the stashed .bmf
-      const _b64=sessionStorage.getItem('grafverse-fileload'); if(_b64){ sessionStorage.removeItem('grafverse-fileload'); openKeep(); reassembleFile(_b64, _p.get('fileloaded')==='1'); } }
+      const _unpaid=(_p.get('unpaid')||'').toLowerCase().split(',').filter(t=>/^[0-9a-f]{64}$/.test(t));   // the owned layers the wallet names as not paid for: left out, all else loads
+      const _b64=sessionStorage.getItem('grafverse-fileload'); if(_b64){ sessionStorage.removeItem('grafverse-fileload'); openKeep(); reassembleFile(_b64, _p.get('fileloaded')==='1', _unpaid); } }
     else if(/^[0-9a-f]{6,16}$/i.test(_p.get('w')||'')){ try{ history.replaceState(null,'',location.pathname); }catch(_){} openSharedWorld((_p.get('w')||'').toLowerCase()); } }
   setTimeout(checkPendingImport, 1800);   // fresh load with a pending import (the wallet flagged it while this tab was closed)   // ?w=<id> → open a shared world (the Web2 link)
 
