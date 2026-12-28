@@ -1,7 +1,7 @@
 # Bitcoin BASIC — the runbook ⌨
 
 **Read this before touching `mint/src/basic.ts`.** It is the compiler every covenant in this repo is
-built with, and its output is what gets minted. BRC-Z (`scripts/BRC-Z-bitcoin-basic.md`) says what the
+built with, and its output is what gets minted. BRC-173 (`scripts/0173.md`, submitted as BRC-Z) says what the
 language *is*; this says how to use it, and where it has bitten.
 
 ---
@@ -45,7 +45,7 @@ built to serve.** Scope creep from a real need is still scope creep. Enforced by
 | constant **propagation** through a variable | ❌ never — **an assignment is a hard barrier** |
 | `FOR … NEXT` with constant bounds | ✅ unrolled at compile time, one body per trip |
 | branch-arm balancing | ✅ the whole reason this exists — both arms leave the same stack |
-| `DIM x%4` / `x$12` state layout | ✅ generates the peel and the rebuild (BRC-X) |
+| `DIM x%4` / `x$12` state layout | ✅ generates the peel and the rebuild (BRC-171) |
 | arrays | ❌ Script has none. See the four demos for four ways round it |
 
 ★ **The barrier is load-bearing, not a limitation.** Every value in a specialised race passes through a
@@ -149,7 +149,7 @@ by refusing to validate rather than by disagreeing, which is the stronger outcom
 | `rule110.ts` | 2,974 B · no runtime index | Turing complete, and it shows WHERE THE LOOP WENT |
 | `racerTick.ts` | trace specialisation | branches → assertions; a wrong prediction produces NO race |
 
-⚠ Their byte counts are published in BRC-Z. Removing the blanket fold did **not** move any of them —
+⚠ Their byte counts are published in BRC-173. Removing the blanket fold did **not** move any of them —
 they take runtime inputs, so nothing folded in them anyway. Re-measure before editing that PR.
 
 ---
