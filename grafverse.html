@@ -2103,7 +2103,8 @@ if(window.GVStore){ try{
         else if(f.is==='pinch'){ if(pinch){ pinch.a.is=pinch.b.is='done'; pinch=null; scheduleSave(); } }
         else if(f.is==='move' && f.far>6) scheduleSave();
         if(shaping && e.type==='touchend' && f.far<10 && e.timeStamp-f.from<500 && (f.is==='look'||f.is==='stick')) choose(f); }
-      if(actx && actx.state!=='running'){ try{ actx.resume(); }catch(_){} } };   // sound needs a touch to start; a shared world opens without one
+      if(actx && actx.state!=='running'){ try{ actx.resume(); }catch(_){} }    // sound needs a touch to start; a shared world opens without one
+      if(locked && !filled && e.type==='touchend' && !e.touches.length) goFull(); };   // so does full screen: opened from a link, the first touch does it
     addEventListener('touchend', lift); addEventListener('touchcancel', lift);
     phoneRest=()=>{ if(stick) stick.lock=false; stickUp(); sprayUp(); fingers.clear(); pinch=null; openTray(false); };   // every finger let go: a menu opens, the phone turns or is put away
     addEventListener('orientationchange', phoneRest); addEventListener('blur', phoneRest); document.addEventListener('visibilitychange', phoneRest);
@@ -2140,7 +2141,8 @@ if(window.GVStore){ try{
     $('keepPanel').append($('exitBtn'));
     { const u=$('undoBtn'), r=$('redoBtn'); u.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h9.500a5 5 0 0 1 0 10H11"/></svg>'; r.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11h-9.500a5 5 0 0 0 0 10H13"/></svg>'; }
     const page=document.documentElement, turns=!!(document.fullscreenEnabled && page.requestFullscreen && screen.orientation && screen.orientation.lock);
-    const goFull=()=>{ if(!turns || document.fullscreenElement || (navigator.userActivation && !navigator.userActivation.isActive)) return;
+    let filled=false;                                        // full screen has been asked for: after that, only when told to
+    const goFull=()=>{ if(!turns || document.fullscreenElement || (navigator.userActivation && !navigator.userActivation.isActive)) return; filled=true;
       page.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{}); };
     if(turns){ const f=document.createElement('div'); f.id='kFull'; f.setAttribute('role','button'); f.setAttribute('aria-label','Full screen'); f.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
       f.addEventListener('click', ()=>{ if(document.fullscreenElement) document.exitFullscreen(); else { goFull(); closeKeep(); } }); $('keepPanel').append(f); }
