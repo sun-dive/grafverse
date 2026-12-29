@@ -6,7 +6,7 @@
 <!-- Arrived from the landing splash (grafverse.com → ▶ Play links carry ?go)? Flag it on <html> NOW, before anything
      paints, so the boot-fall entry sequence shows instead of the game's own splash — no flash, no second splash. -->
 <script>try{if(new URLSearchParams(location.search).has('go'))document.documentElement.classList.add('gostart');}catch(e){}</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>grafverse — paint a moon into existence</title>
 <meta name="description" content="A playable teaser from the grafverse: spawn in the void, paint a dead moon to life, and haggle with a lonely vending machine. Own what you make — no landlord, no buff.">
 <link rel="canonical" href="https://grafverse.com/grafverse.html">
@@ -144,7 +144,7 @@
     color:#cfe0ff;font:600 11px system-ui;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;pointer-events:auto;}
   body.building #keepTab{display:block;}
   body.mtalk #keepTab, body.shaping #keepTab, body.keep #keepTab{display:none;}
-  #langSel{position:absolute;top:16px;right:16px;z-index:10;background:rgba(10,20,38,.85);color:#cfe0ff;border:1px solid rgba(120,170,255,.4);border-radius:10px;padding:6px 10px;font:600 13px system-ui;cursor:pointer;}
+  #langSel{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));z-index:10;background:rgba(10,20,38,.85);color:#cfe0ff;border:1px solid rgba(120,170,255,.4);border-radius:10px;padding:6px 10px;font:600 13px system-ui;cursor:pointer;}
   #langSel2{width:100%;box-sizing:border-box;background:rgba(24,46,82,.9);color:#cfe0ff;border:1px solid rgba(120,170,255,.4);border-radius:12px;padding:10px 12px;font:600 13px system-ui;cursor:pointer;text-align-last:center;}
   #langSel option,#langSel2 option{background:#0a1424;color:#eaf2ff;}
   #exitBtn{position:fixed;top:8px;right:12px;z-index:8;display:block;padding:7px 14px;border-radius:0 0 12px 12px;background:rgba(20,40,74,.92);border:1px solid rgba(120,170,255,.4);border-top:none;color:#cfe0ff;font:600 11px system-ui;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;pointer-events:auto;user-select:none;}
@@ -197,28 +197,6 @@
   #chatInput::placeholder{color:#5f7bab;}
   html,body{overscroll-behavior:none;}
   canvas{touch-action:none;}
-  #mobileUI{position:fixed;inset:0;display:none;pointer-events:none;z-index:6;}
-  #joyBase{position:fixed;left:26px;bottom:26px;width:130px;height:130px;border-radius:50%;
-    background:rgba(120,160,220,.10);border:1px solid rgba(150,190,255,.35);pointer-events:auto;touch-action:none;}
-  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;
-    background:rgba(180,210,255,.45);border:1px solid rgba(220,235,255,.6);transform:translate(-50%,-50%);}
-  #sprayBtn{position:fixed;right:28px;bottom:36px;width:104px;height:104px;border-radius:50%;
-    background:rgba(56,225,255,.16);border:2px solid rgba(120,230,255,.6);color:#dffaff;
-    font:600 15px/104px system-ui;text-align:center;letter-spacing:.12em;pointer-events:auto;touch-action:none;
-    text-transform:uppercase;user-select:none;-webkit-user-select:none;}
-  #sprayBtn.down{background:rgba(56,225,255,.4);}
-  #grabBtn{position:fixed;left:28px;bottom:172px;display:none;padding:12px 18px;border-radius:22px;   /* clears the movement joystick below */
-    background:rgba(20,40,74,.9);border:1px solid rgba(120,170,255,.5);color:#dfe8ff;font:600 13px system-ui;
-    letter-spacing:.1em;text-transform:uppercase;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;}
-  #grabBtn.down{background:rgba(56,120,210,.85);border-color:#8fd0ff;}
-  body.building #grabBtn{display:block;}                             /* Grab stays available in the manifest editor (to move shapes) */
-  body.mtalk #grabBtn, body.keep #grabBtn{display:none!important;}
-  body.shaping #sprayBtn,                                            /* no painting inside the editor */
-  body.keep #sprayBtn{display:none!important;}                       /* no firing while keeping */
-  #talkBtn{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);display:none;
-    padding:12px 26px;border-radius:24px;background:rgba(8,16,30,.85);border:1px solid rgba(120,170,255,.55);
-    color:#eaf6ff;font:600 14px system-ui;letter-spacing:.14em;text-transform:uppercase;pointer-events:auto;
-    user-select:none;-webkit-user-select:none;}
   #chips{position:fixed;left:0;right:0;bottom:0;display:none;flex-direction:column;gap:8px;
     align-items:center;max-height:34vh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;z-index:7;pointer-events:auto;padding:12px 14px 18px;
     background:linear-gradient(to top,rgba(4,6,12,.82),rgba(4,6,12,0));}
@@ -228,9 +206,112 @@
   .chip:active{background:rgba(56,120,210,.95);}
   body.mtalk #chips{display:flex;}
   body.mtalk #dialogue{top:54px;bottom:auto;max-height:44vh;overflow-y:auto;touch-action:pan-y;pointer-events:auto;}
-  body.mtalk #joyBase, body.mtalk #sprayBtn{display:none!important;}
-  body.keep #joyBase{display:none!important;}          /* no walking while the Keep panel is open */
-  body.mtalk #talkBtn{top:14px;bottom:auto;left:auto;right:14px;transform:none;}
+
+  /* ═══ PHONE ═══ html.phone is set with MOBILE. Laid out as phone games lay theirs out: the left thumb walks, the right thumb
+     looks and sprays, what is in hand sits at the bottom centre, the menu at the top left. A button that can do nothing now is
+     not shown (.on = shown). Every target is 44 px or more, and everything keeps clear of rounded corners and notches. ═══ */
+  #mobileUI{display:none;}
+  html.phone{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);
+    --glass:rgba(8,14,26,.5);--line:rgba(190,215,255,.34);}
+  html.phone #mobileUI{position:fixed;inset:0;pointer-events:none;z-index:6;font:600 13px system-ui;color:#eaf6ff;}
+  html.phone body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;} html.phone input{-webkit-user-select:text;user-select:text;}
+  html.phone #mobileUI svg,html.phone .ubtn svg,html.phone #kFull svg{fill:none;stroke:#eaf6ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;pointer-events:none;}
+  .pb{position:absolute;display:none;place-items:center;border-radius:50%;width:50px;height:50px;background:var(--glass);border:1px solid var(--line);pointer-events:auto;touch-action:none;}
+  .pb.on{display:grid;}
+  .pb.down{background:rgba(56,120,210,.8);}
+  html.phone body.mtalk #mobileUI,html.phone body.keep #mobileUI{visibility:hidden;}
+  /* the right thumb: Spray, its ring the paint left in the can · Jump up and to the right of it · Talk when there is someone to talk to */
+  #sprayBtn{width:84px;height:84px;right:calc(96px + var(--r));bottom:calc(44px + var(--b));border:0;background:conic-gradient(var(--ink) var(--left),rgba(8,14,26,.45) 0);transition:transform .15s;}
+  #sprayBtn::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(8,14,26,.62);}
+  #sprayBtn.down{transition:none;background:conic-gradient(var(--ink) var(--left),rgba(8,14,26,.45) 0);} #sprayBtn.down::before{background:rgba(56,120,210,.55);}
+  html.phone #sprayBtn svg{position:relative;width:38px;height:38px;}
+  #jumpBtn{width:56px;height:56px;right:calc(34px + var(--r));bottom:calc(102px + var(--b));}
+  #talkBtn{width:auto;height:46px;padding:0 22px;border-radius:23px;right:calc(34px + var(--r));bottom:calc(172px + var(--b));background:rgba(8,16,30,.8);font-size:15px;}
+  /* the left thumb: the stick rests faintly where a thumb would be, and moves to where it lands */
+  #joyBase{position:absolute;left:calc(38px + var(--l));bottom:calc(56px + var(--b));width:92px;height:92px;border-radius:50%;border:1.5px solid rgba(220,235,255,.34);background:rgba(160,190,240,.07);}
+  #joyKnob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(215,230,255,.3);}
+  #joyBase.held{border-color:rgba(220,235,255,.6);} #joyBase.held #joyKnob{background:rgba(215,230,255,.6);}
+  #runMark{width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;} #runMark.lock{background:rgba(56,160,225,.85);}
+  /* what is in hand: the can (tap: the others, and the stencils) and the maker */
+  #hand{position:absolute;left:50%;bottom:calc(14px + var(--b));transform:translateX(-50%);display:flex;gap:14px;} #hand .pb{position:static;}
+  #canBtn i{width:26px;height:26px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px rgba(255,255,255,.85);}
+  #tray{position:absolute;left:50%;bottom:calc(74px + var(--b));transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 16px);padding:10px 12px;border-radius:22px;background:rgba(8,14,26,.86);border:1px solid var(--line);pointer-events:auto;z-index:2;}
+  #tray.open{display:flex;}
+  html.phone #inv{display:flex;opacity:1;position:static;transform:none;flex-direction:row;gap:9px;padding:0;border:0;background:none;}
+  html.phone .invhdr,html.phone .inum,html.phone .ibar,html.phone .iamt{display:none;}
+  html.phone .islot{opacity:1;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--ink) var(--left),rgba(255,255,255,.16) 0);}
+  html.phone .islot .idot{width:38px;height:38px;border:3px solid rgba(8,14,26,.86);} html.phone .islot.on .idot{border-color:#fff;box-shadow:none;}
+  #trayStencils{display:none;flex-wrap:wrap;justify-content:center;gap:8px;} body.building #trayStencils{display:flex;}
+  html.phone #stencilTog,html.phone #stencilTog2,html.phone #stencilTog3,html.phone #spreadTog{position:static;opacity:1;min-height:44px;display:grid;place-items:center;}
+  html.phone #spreadTog:not(.show){display:none;}
+  /* top: the menu, undo when there is something to undo, and what is said */
+  #menuBtn{left:calc(12px + var(--l));top:calc(12px + var(--t));width:46px;height:46px;}
+  html.phone #undoBar{left:auto;right:calc(12px + var(--r));top:calc(12px + var(--t));flex-direction:row-reverse;}
+  html.phone .ubtn{width:46px;height:46px;border-radius:50%;background:var(--glass);border-color:var(--line);backdrop-filter:none;} html.phone .ubtn.off{display:none;}
+  html.phone body.mtalk #undoBar,html.phone body.keep #undoBar{display:none;}
+  #phoneSay{position:fixed;left:50%;top:calc(12px + var(--t));transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(620px,calc(100vw - 150px - var(--l) - var(--r)));pointer-events:none;}
+  html.phone #hint{position:static;transform:none;white-space:normal;text-align:center;font-size:14px;line-height:1.35;padding:7px 15px;background:rgba(8,14,26,.6);backdrop-filter:none;}
+  html.phone #dialogue{position:static;transform:none;max-width:100%;padding:12px 16px;backdrop-filter:none;} html.phone #dtext{font-size:16px;}
+  html.phone body.mtalk #dialogue{max-height:40vh;}
+  html.phone #ownOffer{position:static;transform:none;max-width:100%;pointer-events:auto;} html.phone #ownGo{min-height:44px;} html.phone #ownX{min-width:44px;min-height:44px;}
+  html.phone #phoneSay>.gone,html.phone body.mtalk #dsub,html.phone body.keep #dialogue,html.phone body.keep #ownOffer{display:none;}
+  html.phone body.keep #phoneSay{top:auto;bottom:calc(12px + var(--b));z-index:10;}   /* said while the menu is open: over it */
+  html.phone #worldNameTag,html.phone #keepTab,html.phone #shapeTab,html.phone #meterWrap,html.phone #swatches{display:none!important;}
+  html.phone #wallet{display:none;min-width:0;top:calc(14px + var(--t));right:calc(14px + var(--r));} html.phone body.mtalk #wallet{display:block;} html.phone #wallet .wname,html.phone #wallet .wmeta{display:none;}
+  /* a phone held upright shows how to turn it, for a few seconds; where the browser can, a tap turns it */
+  #turnBtn{width:92px;height:92px;left:50%;top:31%;margin:-46px 0 0 -46px;transition:opacity .5s;} html.phone #turnBtn svg{width:52px;height:52px;animation:gvTurn 2.4s ease-in-out infinite;}
+  @keyframes gvTurn{0%,25%{transform:rotate(0);}60%,100%{transform:rotate(-90deg);}}
+  /* making: one bar at the bottom. Its tabs switch the row of shapes for the materials or the finer tools; the view stays clear */
+  #mkBar{position:absolute;left:0;right:0;bottom:0;display:none;flex-direction:column;gap:9px;padding:9px calc(12px + var(--r)) calc(10px + var(--b)) calc(12px + var(--l));border-radius:18px 18px 0 0;background:rgba(8,14,26,.8);border-top:1px solid var(--line);pointer-events:auto;}
+  body.shaping #mkBar{display:flex;}
+  #mkTabs{display:flex;gap:8px;align-items:center;}
+  #mkTabs .pb{position:static;width:44px;height:44px;border-radius:13px;background:rgba(40,66,110,.6);} #mkTabs .pb.at{background:rgba(56,160,225,.45);border-color:#7fe3ff;}
+  #mkDone{margin-left:auto;height:44px;padding:0 18px;border-radius:22px;display:grid;place-items:center;white-space:nowrap;font-size:14px;background:rgba(36,130,96,.95);border:1px solid rgba(140,255,205,.5);touch-action:none;}
+  .strip{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;} .strip::-webkit-scrollbar{display:none;}
+  .tile{flex:0 0 62px;height:58px;border-radius:14px;background:rgba(40,66,110,.6);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;white-space:nowrap;} .tile.on{background:rgba(56,160,225,.45);border-color:#7fe3ff;}
+  html.phone .tile svg{width:27px;height:27px;}
+  html.phone body.matpick #mkShapes,html.phone body.mkmore #mkShapes{display:none;}
+  html.phone #shapePanel,html.phone #matPanel{position:static;transform:none;width:auto;max-height:none;padding:0;border:0;background:none;transition:none;display:none;overflow:auto hidden;scrollbar-width:none;pointer-events:auto;touch-action:pan-x;}
+  html.phone body.mkmore #shapePanel{display:block;} html.phone body.shaping.matpick #matPanel{display:flex;align-items:center;gap:10px;}
+  html.phone #shapePanel .pc,html.phone #matPanel .pc{display:none;}
+  html.phone #shapeTools{display:grid;grid-template-rows:repeat(2,44px);grid-auto-flow:column;gap:8px 16px;width:max-content;}
+  html.phone .sb{height:44px;min-width:44px;flex:none;} html.phone #shapeTools input[type=range]{width:130px;touch-action:none;}
+  html.phone .mpgrid{display:flex;align-items:center;gap:10px;margin:0!important;} html.phone .mpcat{writing-mode:vertical-rl;transform:rotate(180deg);margin:0!important;text-align:center;}
+  html.phone .mprow{display:grid!important;grid-template-rows:repeat(2,44px);grid-auto-flow:column;gap:6px!important;margin:0!important;} html.phone .msw{width:44px!important;height:44px!important;border-radius:12px!important;}
+  html.phone body.shaping #joyBase{bottom:calc(196px + var(--b));}
+  /* the menu: a drawer from the left */
+  html.phone #keepPanel{top:0;bottom:0;left:0;width:min(330px,88vw);max-height:none;transform:translateX(-102%);border:0;border-right:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:9px;
+    padding:calc(12px + var(--t)) 14px calc(16px + var(--b)) calc(14px + var(--l));touch-action:pan-y;}
+  html.phone body.keep #keepPanel{transform:none;}
+  html.phone #keepPanel>*{grid-column:1/-1;}
+  html.phone #kExport,html.phone #kImport,html.phone #kMint,html.phone #kChain{grid-column:auto;}
+  html.phone .kbtn{min-height:46px;display:grid;place-items:center;padding:4px 10px;} html.phone #kNote:empty{display:none;} html.phone .chip{min-height:46px;} html.phone #chips{max-height:48vh;}
+  html.phone #kSave{background:linear-gradient(180deg,#5fe3ff,#2ec3ff);border-color:#9ff0ff;color:#04121f;font-weight:700;}
+  html.phone #worldNameInput,html.phone #langSel2{min-height:44px;font-size:16px;}
+  html.phone .kh{text-align:left;min-height:44px;display:flex;align-items:center;margin:0;}
+  html.phone #kDone,#kFull{position:absolute;top:calc(12px + var(--t));right:0;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--glass);border:1px solid var(--line);font-size:0;} html.phone #kDone::after{content:"✕";font-size:18px;}
+  #kFull{right:54px;display:grid;place-items:center;}
+  html.phone #kWallet[data-sats]::after{content:attr(data-sats) " sats";color:#f7c65a;font-weight:700;}
+  html.phone #exitBtn{position:static;border:1px solid rgba(120,170,255,.3);border-radius:12px;min-height:46px;display:grid;place-items:center;font-size:12px;background:none;}
+  /* leaving: the advert always fits, its way out under a thumb */
+  html.phone #exitAd{overflow-y:auto;padding:calc(14px + var(--t)) calc(18px + var(--r)) calc(14px + var(--b)) calc(18px + var(--l));} html.phone #exitAd .adcard{margin:auto;} html.phone #exitAd .adskip{margin-top:4px;padding:14px 20px;font-size:15px;}
+  @media(orientation:portrait){
+    #sprayBtn{right:calc(22px + var(--r));bottom:calc(92px + var(--b));} #jumpBtn{right:calc(18px + var(--r));bottom:calc(190px + var(--b));}
+    #talkBtn{right:calc(18px + var(--r));bottom:calc(264px + var(--b));}
+    #joyBase{left:calc(26px + var(--l));bottom:calc(92px + var(--b));}
+    #phoneSay{top:calc(66px + var(--t));width:calc(100vw - 20px);}
+  }
+  @media(orientation:landscape){
+    #mkBar{flex-direction:row;align-items:center;} #mkTabs{display:contents;} #mkTabs .pb{order:0;flex:none;} .strip,html.phone #shapePanel,html.phone #matPanel{order:1;flex:1;min-width:0;} #mkDone{order:2;}
+    .tile{flex-basis:48px;height:46px;font-size:0;gap:0;} html.phone #shapeTools,html.phone .mprow{grid-template-rows:44px;}
+    html.phone body.shaping #joyBase{bottom:calc(92px + var(--b));}
+    html.phone #keepPanel{width:min(520px,90vw);gap:7px;} html.phone .kh{display:none;} html.phone #worldNameInput{width:calc(100% - 106px);} html.phone #kSave,html.phone #kReload,html.phone #langSel2,html.phone #exitBtn{grid-column:auto;}
+    html.phone #exitAd .adcard{max-width:780px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:26px;align-items:center;} html.phone #exitAd .adart{grid-area:1/1/8/2;margin:0;} html.phone #exitAd .adcard>:not(.adart){grid-column:2;}
+    html.phone #exitAd h2{font-size:min(30px,9vh);} html.phone #exitAd .adtag{margin-bottom:6px;} html.phone #exitAd .adsub{margin-bottom:10px;} html.phone #exitAd .adteaser{margin-top:8px;}
+    html.phone #splash{gap:min(12px,2.4vh);} html.phone #splash h1{font-size:min(9vw,16vh);line-height:1.2;} html.phone #splash .go{margin-top:min(12px,1.5vh);} html.phone #splash .creed{bottom:calc(9px + var(--b));}
+    html.phone #chips{flex-direction:row;flex-wrap:wrap;justify-content:center;} html.phone .chip{width:min(340px,46%);padding:10px 14px;}
+  }
+  @media(prefers-reduced-motion:reduce){html.phone #turnBtn svg{animation:none;}}
 
   /* --- splash --- */
   #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -311,9 +392,18 @@
 
 <div id="mobileUI">
   <div id="joyBase"><div id="joyKnob"></div></div>
-  <div id="sprayBtn">Spray</div>
-  <div id="grabBtn">Grab</div>
-  <div id="talkBtn">Talk</div>
+  <div id="runMark" class="pb"><svg viewBox="0 0 24 24"><path d="M6 12l6-6 6 6M6 19l6-6 6 6"/></svg></div>
+  <div id="sprayBtn" class="pb" role="button"><svg viewBox="0 0 24 24"><path d="M8 11h8v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1zM8 11a4 3 0 0 1 8 0M11 8V5h2v3M17 5h.01M20 3h.01M20 7h.01"/></svg></div>
+  <div id="jumpBtn" class="pb" role="button" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 17V5M6 11l6-6 6 6M6 21h12"/></svg></div>
+  <div id="talkBtn" class="pb" role="button">Talk</div>
+  <div id="hand"><div id="canBtn" class="pb" role="button" aria-label="Paint"><i></i></div><div id="makeBtn" class="pb" role="button"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg></div></div>
+  <div id="tray"><div id="trayStencils"></div></div>
+  <div id="menuBtn" class="pb on" role="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+  <div id="turnBtn" class="pb" role="button" aria-label="Turn your phone"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></div>
+  <div id="mkBar">
+    <div id="mkTabs"><div id="mkTabShapes" class="pb" role="button"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg></div><div id="mkTabMat" class="pb" role="button"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7zM13 17l4-4M13 20l7-7M16 20l4-4"/></svg></div><div id="mkTabMore" class="pb" role="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M15 5v4M4 12h3M11 12h9M9 10v4M4 17h11M19 17h1M17 15v4"/></svg></div><div id="mkBin" class="pb" role="button"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></div><div id="mkDone" role="button"></div></div>
+    <div id="mkShapes" class="strip"></div>
+  </div>
 </div>
 <div id="chips"></div>
 <div id="shapeTab">◆ make</div>
@@ -420,7 +510,8 @@ if(window.GVStore){ try{
   const MACHINE_POS = new THREE.Vector3(3, 0, -26);    // the glowing box in the (nearer) distance
   const MACHINE_STOCK = 6;                             // cans behind the glass (set 0 for an empty machine)
   const MOBILE = window.matchMedia('(pointer: coarse)').matches;  // touch-primary device
-  let moveF = 0, moveS = 0;                            // mobile joystick: forward/back (F) + strafe (S), analog −1..1
+  if(MOBILE) document.documentElement.classList.add('phone');     // every phone style hangs on this
+  let moveF = 0, moveS = 0, running = false;           // the phone's stick: forward/back (F) + strafe (S), analog −1..1 · pushed past its ring, forward = run
   if(MOBILE){ const _go=document.querySelector('#splash .go'); if(_go) _go.textContent='Tap to begin'; }
 
   // ---------- renderer / scene / camera ----------
@@ -846,7 +937,7 @@ if(window.GVStore){ try{
   }
   spawnScav();
 
-  let viewCan = null; // attached to camera once picked up
+  let viewCan = null, canY = -0.34; // attached to camera once picked up · its height there (a phone holds it lower)
 
   // ---------- vending machine (procedural: open glass display, shelves, control panel, interior glow) ----------
   function makeLabel(w,h,draw){
@@ -1331,8 +1422,9 @@ if(window.GVStore){ try{
     keys[e.code]=true;
     if(!actx){ try{ initAudio(); }catch(_){} } if(actx && actx.state==='suspended'){ try{ actx.resume(); }catch(_){} }   // a key press is a user gesture → CREATE and RESUME audio in the SAME gesture (matches the click path), so W arms sound on a clean start
     if(e.code==='KeyT' && nearMachine){ enterTalk(); }
-    if(e.code==='Space' && !e.repeat && !airborne && !firstStart && !keepOpen && !shaping && !introActive){ e.preventDefault(); velY=JUMP_V; airborne=true; }   // jump — but NOT during the cold open (the moon isn't solid yet)
+    if(e.code==='Space' && !e.repeat && jump()) e.preventDefault();
   });
+  function jump(){ if(airborne || firstStart || talking || keepOpen || shaping || introActive) return false; velY=JUMP_V; airborne=true; return true; }   // NOT during the cold open (the ground isn't solid yet)
   addEventListener('keyup', e=> keys[e.code]=false);
 
   let yaw=0, pitch=-0.35, locked=false, spraying=false;   // slight downward tilt so the reticle sits on the ground
@@ -1341,7 +1433,7 @@ if(window.GVStore){ try{
   document.getElementById('splash').addEventListener('click', begin);
   function begin(){
     initAudio(); if(actx && actx.state==='suspended') actx.resume();
-    if(MOBILE){ locked=true; started(); document.getElementById('mobileUI').style.display='block'; }
+    if(MOBILE){ locked=true; started(); document.getElementById('mobileUI').style.display='block'; phoneBegin(); }
     else el.requestPointerLock();
   }
 
@@ -1367,7 +1459,7 @@ if(window.GVStore){ try{
         swWrap=$('swatches'), dlg=$('dialogue'), dtext=$('dtext'), dsub=$('dsub'), reticle=$('reticle');
   const walBal=$('walBal'), walletEl=$('wallet');
   let custodial=111;                                  // starts with JUST ENOUGH FOR ONE CAN — the rest was clawed back on the last wipe (LATE reveal)
-  function renderWallet(){ walBal.textContent=custodial; }
+  function renderWallet(){ walBal.textContent=custodial; $('kWallet').dataset.sats=custodial; }
   let colorIdx=0;
   COLORS.forEach((c,i)=>{
     const s=document.createElement('div'); s.className='sw'+(i===0?' on':'');
@@ -1382,7 +1474,9 @@ if(window.GVStore){ try{
   // hints translate with zero call-site changes; dynamic ones pass an english TEMPLATE with {slots} through _hintF.
   function _hintTr(s){ if(!s) return s; var p=GV_LANG[LANG]; return (p && p.hints && p.hints[s]!=null) ? p.hints[s] : s; }
   function _hintF(tpl, m){ var s=_hintTr(tpl); if(m) for(var k in m) s=s.split('{'+k+'}').join(m[k]); return s; }   // translate an english template, then fill {slots}
-  function showHint(txt){ _hintKey=null; hint.textContent=_hintTr(txt); hint.style.opacity = txt?1:0; }
+  let _hintOff=0;
+  function showHint(txt){ _hintKey=null; hint.textContent=_hintTr(txt); hint.style.opacity = txt?1:0;
+    if(MOBILE){ clearTimeout(_hintOff); if(txt) _hintOff=setTimeout(()=>{ hint.style.opacity=0; }, 2600+55*hint.textContent.length); } }   // on a phone a hint stays long enough to read, then the view is clear again
   function hintI18n(key, keyM){ showHint(t(MOBILE?(keyM||key):key)); _hintKey=key; _hintKeyM=keyM||key; }
   // A storage failure must NEVER be silent — the old save swallowed every error, so a full quota meant a player
   // kept painting and lost the lot on reload. Surface it the moment it happens.
@@ -1499,7 +1593,7 @@ if(window.GVStore){ try{
   function renderInv(){ invEl.innerHTML='';
     const h=document.createElement('div'); h.className='invhdr'; h.textContent='cans'; invEl.appendChild(h);
     inv.forEach((s,i)=>{ const hex='#'+COLORS[s.ci].toString(16).padStart(6,'0');
-      const row=document.createElement('div'); row.className='islot'+(i===activeSlot?' on':'');
+      const row=document.createElement('div'); row.className='islot'+(i===activeSlot?' on':''); row.style.cssText='--ink:'+hex+';--left:'+Math.round(s.amt)+'%';
       row.innerHTML='<div class="inum">'+(i+1)+'</div>'
         +'<div class="idot" style="background:'+hex+'"></div>'
         +'<div class="ibar"><div class="ifill" style="width:'+Math.round(s.amt)+'%;background:'+hex+'"></div></div>'
@@ -1508,7 +1602,7 @@ if(window.GVStore){ try{
       invEl.appendChild(row); });
   }
   function updateInvActive(){ const r=invEl.querySelector('.islot.on'); if(!r||!inv[activeSlot])return;
-    const p=inv[activeSlot].amt; r.querySelector('.ifill').style.width=Math.round(p)+'%'; r.querySelector('.iamt').textContent=Math.round(p*1.11)+'ml'; }
+    const p=inv[activeSlot].amt; r.querySelector('.ifill').style.width=Math.round(p)+'%'; r.querySelector('.iamt').textContent=Math.round(p*1.11)+'ml'; r.style.setProperty('--left',Math.round(p)+'%'); }
   addEventListener('keydown', e=>{ if(talking||keepOpen||shaping) return;                            // 1–6 → select that can (not while chatting / in a panel / typing a name)
     const ae=document.activeElement; if(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
     const m=/^Digit([1-6])$/.exec(e.code||''); if(m && inv[+m[1]-1]){ e.preventDefault(); selectCan(+m[1]-1); } });
@@ -1733,9 +1827,9 @@ if(window.GVStore){ try{
   GV_LANG.en = { RULES, QUESTIONS, FALLBACK, DEFLECT, WHATCOLOUR, COMINGUP, REFUSE, SCAVENGE, TAUNT, COLNAMES,
     ui:{ splashTag:"You are what you paint. Paint what you are.", splashTag2:"Nothing exists until it's painted.", splashBegin:"Click to begin", splashBeginM:"Tap to begin", splashResume:"↩ Resume last world", splashCreed:"In the covenant we trust", introReveal:"…it’s full of paint.",
       worldHdr:"Your world", namePh:"✎ Name your world…", kSave:"☁ Save & Share", kReload:"↻ Reload world", kExport:"📤 Save to File (.bmf)", kImport:"📥 Load from File (.bmf)", kMint:"⬆ Save to Chain", kChain:"⬇ Load from Chain", kBack:"← Back to previous world", kWallet:"👛 Open Wallet — balance & NFTs", kDone:"✓ close",
-      keepTab:"◆ keep", exitBtn:"⏻ Exit", makeTab:"◆ make", spray:"Spray", grab:"Grab", talk:"Talk", own:"Own / remix", spread:"spread", spNarrow:"narrow", spBroad:"broad", spWide:"wide",
+      keepTab:"◆ keep", exitBtn:"⏻ Exit", makeTab:"◆ make", spray:"Spray", talk:"Talk", own:"Own / remix", spread:"spread", spNarrow:"narrow", spBroad:"broad", spWide:"wide",
       merchTag:"grafverse merch", merchH:"Wear the graffiti.", merchSub:"Grafverse tees, posters & more.", merchCta:"🛍 Shop the merch →", merchTeaser:"👕 Coming soon — wear the world YOU painted.", merchSkip:"No thanks — continue →",
-      hintMove:"WASD to move  ·  Space to jump  ·  move mouse to look", hintMoveM:"left stick to move  ·  drag anywhere to look", hintClick:"Click to look around  ·  WASD to move  ·  Space to jump",
+      hintMove:"WASD to move  ·  Space to jump  ·  move mouse to look", hintMoveM:"Left thumb to walk, push further to run  ·  right thumb to look", hintAimM:"Hold and slide your thumb to aim", hintShapeM:"Drag to move  ·  pinch to resize  ·  twist to turn", hintClick:"Click to look around  ·  WASD to move  ·  Space to jump",
       hintTalk:"Press T to talk", hintTalkM:"Tap Talk to chat", hintPaint:"Aim + hold-click to paint  ·  right-click to make", hintPaintM:"Aim + Spray to paint it solid",
       hdrMake:"make", hdrShape:"shape", hdrColour:"colour", hdrMaterial:"material", catPlain:"PLAIN", catMetal:"METAL", catStone:"STONE", catWood:"WOOD",
       btnSolidify:"◼ Solidify", btnCrystalize:"◆ Crystalize", btnMaterials:"◼ Materials", btnReset:"⎌ reset", btnClone:"⧉ clone", btnDelete:"🗑 delete", btnBob:"↕ bob", btnRotate:"↻ rotate", btnClose:"✕ close", btnDone:"✕ done", u21Hello:"Hello young gentlebot, what can I do you for today sir?",
@@ -1763,7 +1857,8 @@ if(window.GVStore){ try{
     ['kSave','kReload','kExport','kImport','kMint','kChain','kBack','kWallet','kDone'].forEach(function(id){ setId(id,id); });
     var np=document.getElementById('worldNameInput'); var npv=val('namePh'); if(np && npv!=null) np.placeholder=npv;
     setId('keepTab','keepTab'); setId('exitBtn','exitBtn'); setId('shapeTab','makeTab');   // HUD tabs
-    setId('sprayBtn','spray'); setId('grabBtn','grab'); setId('talkBtn','talk'); setId('ownGo','own');
+    setId('talkBtn','talk'); setId('ownGo','own');
+    [['sprayBtn','spray'],['makeBtn','makeTab'],['menuBtn','keepTab'],['mkTabShapes','hdrShape'],['mkTabMat','btnMaterials'],['mkBin','btnDelete']].forEach(function(p){ var v=val(p[1]); if(v!=null) document.getElementById(p[0]).setAttribute('aria-label', v); });
     setSel('#exitAd .adtag','merchTag'); setSel('#exitAd h2','merchH'); setSel('#exitAd .adsub','merchSub'); setSel('#exitAd .adteaser','merchTeaser');   // merch ad
     setId('adShop','merchCta'); setId('adContinue','merchSkip');
     try{ if(typeof _updateSpreadChip==='function') _updateSpreadChip(); }catch(_){}   // ◍ spread N
@@ -1894,7 +1989,7 @@ if(window.GVStore){ try{
     say('_comingup',''); buildChips();
   }
   function enterTalk(){
-    if(talking) return; talking=true;
+    if(talking) return; if(MOBILE) phoneRest(); talking=true;
     buildChips(); document.body.classList.add('mtalk');
     if(!MOBILE) document.exitPointerLock();               // free the cursor so you can pick a question
     showHint(MOBILE ? '' : t('talkPick'));
@@ -1913,36 +2008,171 @@ if(window.GVStore){ try{
     else if(e.code==='Escape'){ leaveTalk(true); }
   });
 
-  // ---------- mobile controls: LEFT joystick moves (forward/back + strafe), drag elsewhere looks ----------
+  // ---------- phone controls ----------
+  // Laid out as phone games lay theirs out. The left thumb walks: the stick appears where it lands, pushed past its ring it
+  // runs, and let go on the mark above it the run goes on by itself. The right thumb looks, from anywhere, Spray and Jump
+  // included: hold Spray and slide to aim. While making, a finger moves the chosen shape, two size and turn it, a tap chooses.
+  let phoneBegin, phoneTick, phoneRest, phoneMake, phoneConjured;
   if(MOBILE){
-    const joyBase=$('joyBase'), joyKnob=$('joyKnob'), sprayBtn=$('sprayBtn'), talkBtn=$('talkBtn'), grabBtn=$('grabBtn');
-    let lookId=null, lx=0, ly=0, joyId=null, joyCX=0, joyCY=0; const JOY_R=52;
+    const STICK=46, RUN=70, WALK=56, LOCK=112;               // px from where the thumb landed: full walk (the ring) · runs · walks again · the mark that keeps it running
+    const LOOK=0.0045, FLICK=0.004, AIM=0.0035;              // radians turned per px dragged: slowly · added for a fast drag · while spraying
+    const joyBase=$('joyBase'), joyKnob=$('joyKnob'), runMark=$('runMark'), sprayBtn=$('sprayBtn'), tray=$('tray'), hud=$('mobileUI');
+    const on=(n,yes)=>{ if(n.classList.contains('on')!==!!yes) n.classList.toggle('on', !!yes); };
+    const inside=(t,n)=>{ const r=n.getBoundingClientRect(); return t.clientX>r.left-14 && t.clientX<r.right+14 && t.clientY>r.top-14 && t.clientY<r.bottom+14; };
 
-    // analog movement joystick — independent of where you look
-    function joyTo(x,y){ let dx=x-joyCX, dy=y-joyCY, m=Math.hypot(dx,dy);
-      if(m>JOY_R){ dx=dx/m*JOY_R; dy=dy/m*JOY_R; }
-      joyKnob.style.transform='translate(calc(-50% + '+dx.toFixed(1)+'px), calc(-50% + '+dy.toFixed(1)+'px))';
-      moveS=dx/JOY_R; moveF=-dy/JOY_R; }                   // up = forward, down = backward
-    function joyEnd(){ joyId=null; moveF=0; moveS=0; joyKnob.style.transform='translate(-50%,-50%)'; }
-    joyBase.addEventListener('touchstart', e=>{ e.preventDefault(); e.stopPropagation();
-      if(joyId!==null) return; const t=e.changedTouches[0]; joyId=t.identifier;
-      const r=joyBase.getBoundingClientRect(); joyCX=r.left+r.width/2; joyCY=r.top+r.height/2; joyTo(t.clientX,t.clientY); }, {passive:false});
+    // buttons answer to touches, not clicks: a click never comes while another thumb is on the glass
+    function tap(n, fn){
+      n.addEventListener('touchstart', e=>{ e.preventDefault(); n.classList.add('down'); }, {passive:false});
+      n.addEventListener('touchend', e=>{ e.preventDefault(); n.classList.remove('down'); if(inside(e.changedTouches[0],n)) fn(); });
+      n.addEventListener('touchcancel', ()=>n.classList.remove('down'));
+      n.addEventListener('click', fn); }                     // a screen reader's press
+    function tapIn(box, sel, fn){ let at=null;                // the same inside a row that also scrolls: a touch that moved was a scroll
+      box.addEventListener('touchstart', e=>{ const t=e.changedTouches[0]; at={x:t.clientX,y:t.clientY}; }, {passive:true});
+      box.addEventListener('touchend', e=>{ const t=e.changedTouches[0], n=e.target.closest(sel); if(!n||!at||Math.hypot(t.clientX-at.x,t.clientY-at.y)>10) return; e.preventDefault(); fn(n); });
+      box.addEventListener('click', e=>{ const n=e.isTrusted&&e.target.closest(sel); if(n) fn(n); }); }
 
-    sprayBtn.addEventListener('touchstart', e=>{ e.preventDefault(); if(hasCan) spraying=true; sprayBtn.classList.add('down'); }, {passive:false});
-    sprayBtn.addEventListener('touchend', e=>{ e.preventDefault(); spraying=false; sprayBtn.classList.remove('down'); });
-    grabBtn.addEventListener('touchstart', e=>{ e.preventDefault(); if(heldGhost){ heldGhost=null; setMode(); } else tryGrab(); }, {passive:false});
-    talkBtn.addEventListener('touchstart', e=>{ e.preventDefault(); if(talking) leaveTalk(false); else if(nearMachine) enterTalk(); }, {passive:false});
+    // ── the stick ──
+    const fingers=new Map();                                 // touch id → what that finger is doing: stick · look · spray · move · pinch · done
+    let stick=null, pinch=null;                              // stick: where it stands; its id is null while the run goes on by itself
+    const doing=what=>[...fingers.values()].some(f=>f.is===what);
+    function stickDown(id,x,y){ stick={id, x, y, up:Math.min(LOCK, y-28), lock:false};
+      joyBase.style.cssText='left:'+(x-STICK)+'px;top:'+(y-STICK)+'px;bottom:auto'; joyBase.classList.add('held');
+      runMark.style.left=x+'px'; runMark.style.top=(y-stick.up)+'px'; stickTo(x,y); }
+    function stickTo(x,y){
+      const dx=x-stick.x, dy=y-stick.y, m=Math.hypot(dx,dy)||1, ux=dx/m, uy=dy/m, k=m<4?0:Math.min(1,m/STICK);
+      moveS=ux*k; moveF=-uy*k; running = uy<-0.55 && m>(running?WALK:RUN);
+      stick.lock = running && Math.hypot(dx, dy+stick.up)<30;
+      const r=Math.min(m, running?RUN:STICK);
+      joyKnob.style.transform = stick.lock ? 'translate(0,'+(-stick.up)+'px)' : 'translate('+(ux*r).toFixed(1)+'px,'+(uy*r).toFixed(1)+'px)';
+      on(runMark, running); runMark.classList.toggle('lock', stick.lock); }
+    function stickUp(){                                       // let go: stand still, or on the mark, run on
+      if(stick && stick.lock){ stick.id=null; moveS=0; moveF=1; running=true; return; }
+      stick=null; moveF=moveS=0; running=false; joyBase.style.cssText=''; joyBase.classList.remove('held'); joyKnob.style.transform=''; on(runMark,false); }
 
-    // look: drag anywhere on the world (touches on the joystick/buttons don't reach here) — no auto-walk
-    el.addEventListener('touchstart', e=>{ if(!locked||talking) return; const t=e.changedTouches[0]; if(lookId===null){ lookId=t.identifier; lx=t.clientX; ly=t.clientY; } }, {passive:false});
-    window.addEventListener('touchmove', e=>{
-      for(const t of e.changedTouches){
-        if(t.identifier===lookId){ yaw-=(t.clientX-lx)*0.005; pitch-=(t.clientY-ly)*0.005; pitch=Math.max(-PITCH_DOWN,Math.min(PITCH_UP,pitch)); lx=t.clientX; ly=t.clientY; e.preventDefault(); }
-        else if(t.identifier===joyId){ joyTo(t.clientX,t.clientY); e.preventDefault(); }
-      }
+    // ── the right thumb: look, and spray ──
+    function look(f,x,y,at){ const dx=x-f.x, dy=y-f.y, pace=Math.hypot(dx,dy)/Math.max(1,at-f.at);
+      const g = spraying ? AIM : LOOK+FLICK*Math.min(1,pace/1.5);
+      yaw-=dx*g; pitch=Math.max(-PITCH_DOWN, Math.min(PITCH_UP, pitch-dy*g)); }
+    let sprayAt=0, slid=false;                               // when Spray went down · the thumb has slid to aim at least once, so the hint is not needed
+    function sprayUp(){ spraying=false; sprayBtn.classList.remove('down'); sprayBtn.style.transform=''; }
+    const finger=(t,at,is)=>({is, x:t.clientX, y:t.clientY, x0:t.clientX, y0:t.clientY, at, from:at, far:0});
+    sprayBtn.addEventListener('touchstart', e=>{ e.preventDefault(); if(doing('spray')) return; const t=e.changedTouches[0];
+      fingers.set(t.identifier, finger(t,e.timeStamp,'spray')); spraying=hasCan; sprayAt=performance.now(); sprayBtn.classList.add('down'); openTray(false); }, {passive:false});
+    $('jumpBtn').addEventListener('touchstart', e=>{ e.preventDefault(); jump(); const t=e.changedTouches[0]; if(!doing('look')) fingers.set(t.identifier, finger(t,e.timeStamp,'look')); }, {passive:false});
+
+    // ── making, by hand: the chosen shape follows a finger over the ground, two fingers size and turn it ──
+    const chosen=new THREE.Mesh(new THREE.RingGeometry(0.95,1,64).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({color:0x6fd3ff,transparent:true,opacity:0.8,fog:false})); chosen.visible=false; scene.add(chosen);   // a thin ring round the foot of the chosen shape
+    const aimRay=new THREE.Raycaster(), floorAt=new THREE.Plane(), _UP=new THREE.Vector3(0,1,0), _hit=new THREE.Vector3();
+    function shapeTouch(f){                                   // → true when this finger is for the chosen shape
+      if(!activeShape) return false;
+      const zone=inZone(f), mate=[...fingers.values()].find(o=> (o.is==='move' && !zone) || (f.from-o.from<300 && o.far<12 && (o.is==='move'||o.is==='look'||o.is==='stick')));
+      if(mate){ if(mate.is==='stick'){ stick.lock=false; stickUp(); } mate.is=f.is='pinch'; pinch={a:mate, b:f, d:Math.hypot(f.x-mate.x,f.y-mate.y), r:Math.atan2(f.y-mate.y,f.x-mate.x)}; return true; }
+      const h=_pick({clientX:f.x,clientY:f.y},[activeShape]); if(!h) return false;
+      const p=_hit.copy(activeShape.position).project(camera); f.is='move'; f.bx=(p.x+1)/2*innerWidth; f.by=(1-p.y)/2*innerHeight; return true; }   // where its foot stands on the glass: that point goes with the finger
+    function carry(f){                                        // each frame, so the shape stays under the finger while you walk and turn
+      if(!activeShape) return; _cur.set((f.bx+f.x-f.x0)/innerWidth*2-1, 1-(f.by+f.y-f.y0)/innerHeight*2); aimRay.setFromCamera(_cur,camera);
+      floorAt.set(_UP, -activeShape.position.y);
+      if(aimRay.ray.intersectPlane(floorAt,_hit) && _hit.distanceTo(camera.position)<44){ activeShape.position.x=_hit.x; activeShape.position.z=_hit.z; } }
+    function pinchTo(){ const {a,b}=pinch, d=Math.max(20,Math.hypot(b.x-a.x,b.y-a.y)), r=Math.atan2(b.y-a.y,b.x-a.x);
+      scaleAll(d/Math.max(20,pinch.d)); rotY(-Math.atan2(Math.sin(r-pinch.r),Math.cos(r-pinch.r))); pinch.d=d; pinch.r=r; }
+    function choose(f){                                       // a tap: the shape under it, or the spot on the ground for the next one
+      const at={clientX:f.x,clientY:f.y}, h=_pick(at,bShapes);
+      if(h){ activeShape=h.object; buildShapeTools(activeShape.userData.type); return; }
+      const g=_pick(at,[ground,ground2]); if(!g) return; setPlaceMarker(g.point); activeShape=null; buildShapeTools(null); }
+
+    // ── fingers on the world ──
+    const inZone=f=>f.x<innerWidth*0.45 && f.y>innerHeight*0.35;   // the left thumb's ground
+    el.addEventListener('touchstart', e=>{ if(!locked||talking) return; e.preventDefault();
+      if(keepOpen){ closeKeep(); return; }                    // beside the menu: away with it
+      openTray(false);
+      for(const t of e.changedTouches){ const f=finger(t,e.timeStamp,'look');
+        if(shaping && shapeTouch(f)){}
+        else if(inZone(f) && !doing('stick')){ f.is='stick'; stickDown(t.identifier,f.x,f.y); }
+        else if(doing('look')) continue;
+        fingers.set(t.identifier,f); }
     }, {passive:false});
-    const endTouch=e=>{ for(const t of e.changedTouches){ if(t.identifier===lookId) lookId=null; if(t.identifier===joyId) joyEnd(); } };
-    window.addEventListener('touchend', endTouch); window.addEventListener('touchcancel', endTouch);
+    addEventListener('touchmove', e=>{
+      for(const t of e.changedTouches){ const f=fingers.get(t.identifier); if(!f) continue; if(e.cancelable) e.preventDefault();
+        const x=t.clientX, y=t.clientY; f.far=Math.max(f.far, Math.hypot(x-f.x0,y-f.y0));
+        if(f.is==='stick') stickTo(x,y); else if(f.is==='look'||f.is==='spray') look(f,x,y,e.timeStamp);
+        if(f.is==='spray'){ sprayBtn.style.transform='translate('+(x-f.x0)+'px,'+(y-f.y0)+'px)'; if(f.far>24) slid=true; }   // the button goes with the thumb, as a phone game's fire button does
+        f.x=x; f.y=y; f.at=e.timeStamp; if(f.is==='pinch' && pinch) pinchTo(); }
+    }, {passive:false});
+    const lift=e=>{ for(const t of e.changedTouches){ const f=fingers.get(t.identifier); if(!f) continue; fingers.delete(t.identifier);
+        if(f.is==='stick') stickUp(); else if(f.is==='spray') sprayUp();
+        else if(f.is==='pinch'){ if(pinch){ pinch.a.is=pinch.b.is='done'; pinch=null; scheduleSave(); } }
+        else if(f.is==='move' && f.far>6) scheduleSave();
+        if(shaping && e.type==='touchend' && f.far<10 && e.timeStamp-f.from<500 && (f.is==='look'||f.is==='stick')) choose(f); }
+      if(actx && actx.state!=='running'){ try{ actx.resume(); }catch(_){} } };   // sound needs a touch to start; a shared world opens without one
+    addEventListener('touchend', lift); addEventListener('touchcancel', lift);
+    phoneRest=()=>{ if(stick) stick.lock=false; stickUp(); sprayUp(); fingers.clear(); pinch=null; openTray(false); };   // every finger let go: a menu opens, the phone turns or is put away
+    addEventListener('orientationchange', phoneRest); addEventListener('blur', phoneRest); document.addEventListener('visibilitychange', phoneRest);
+    addEventListener('contextmenu', e=>{ if(!e.target.closest('input,a')) e.preventDefault(); });   // a long hold is a long hold, never a browser's menu
+
+    // ── what is in hand: the cans and stencils open above it ──
+    tray.prepend(invEl); $('trayStencils').append($('stencilTog'),$('stencilTog2'),$('stencilTog3'),$('spreadTog'));
+    function openTray(yes){ tray.classList.toggle('open', !!yes); }
+    tap($('canBtn'), ()=>openTray(!tray.classList.contains('open')));
+    tapIn(tray, '.islot', n=>{ n.click(); openTray(false); });
+    tap($('makeBtn'), ()=>{ if(stick && stick.id===null){ stick.lock=false; stickUp(); } openShape(); });   // a run that goes on by itself ends here
+    tap($('talkBtn'), enterTalk);
+    tap($('menuBtn'), openKeep);
+
+    // ── the make bar ──
+    const TILE={ box:'M5 8l7-4 7 4v8l-7 4-7-4zM5 8l7 4 7-4M12 12v8', wall:'M3 7h18v11H3zM3 12.5h18M9 7v5.5M15 12.5V18', plane:'M3 16l5-8h13l-5 8z', cylinder:'M7 5h10M7 19h10M9 5v14M15 5v14',
+      cone:'M12 3l4 17H8z', pyramid:'M12 4l9 15H3zM12 4l3 15', sphere:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M4 12c3 3 13 3 16 0', palm:'M12 21c1-5 1-8-.5-12M11.500 9C8 6 5 7 3.500 10M11.500 9c0-4 3-6 7-5M11.500 9c4-1 7 1 8 5M11.500 9C8.500 9 7 11 6.500 14' };
+    const bar=$('mkBar'), shapes=$('mkShapes'); let tilesIn=null, taught=false;
+    bar.append($('shapePanel'), $('matPanel'));
+    phoneMake=type=>{ const b=document.body.classList, has=!!activeShape;
+      if(tilesIn!==LANG){ tilesIn=LANG; shapes.innerHTML=BSHAPES.map(s=>'<div class="tile" role="button" data-s="'+s+'"><svg viewBox="0 0 24 24"><path d="'+TILE[s]+'"/></svg>'+tw(LABELS[s]||s).replace('🌴 ','')+'</div>').join(''); $('mkDone').textContent=t('btnDone'); }
+      if(!has) b.remove('mkmore');
+      for(const n of shapes.children) on(n, has && n.dataset.s===type);
+      on($('mkTabMat'), has && !activeShape.userData.crystal); on($('mkTabMore'), has); on($('mkBin'), has); on($('mkTabShapes'), has);
+      const mat=b.contains('matpick'), more=b.contains('mkmore');
+      $('mkTabMat').classList.toggle('at',mat); $('mkTabMore').classList.toggle('at',more); $('mkTabShapes').classList.toggle('at',!mat&&!more); };
+    const tab=(more,mat)=>{ solidPickerOpen=mat; document.body.classList.toggle('mkmore',more); buildShapeTools(activeShape?activeShape.userData.type:null); };
+    tap($('mkTabShapes'), ()=>tab(false,false)); tap($('mkTabMat'), ()=>tab(false,true)); tap($('mkTabMore'), ()=>tab(true,false));
+    tap($('mkBin'), ()=>{ if(activeShape) deleteShape(activeShape); }); tap($('mkDone'), closeShape);
+    tapIn(shapes, '.tile', n=>conjure(n.dataset.s));
+    phoneConjured=()=>{ placeMarker=null; if(!taught){ taught=true; hintI18n('hintShapeM'); } };   // the next shape goes where you look, unless you tap a spot for it
+
+    // ── the menu, and the screen: full and on its side where the browser can (an iPhone's cannot), as phone games play ──
+    $('keepPanel').append($('exitBtn'));
+    { const u=$('undoBtn'), r=$('redoBtn'); u.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h9.500a5 5 0 0 1 0 10H11"/></svg>'; r.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11h-9.500a5 5 0 0 0 0 10H13"/></svg>'; }
+    const page=document.documentElement, turns=!!(document.fullscreenEnabled && page.requestFullscreen && screen.orientation && screen.orientation.lock);
+    const goFull=()=>{ if(!turns || document.fullscreenElement || (navigator.userActivation && !navigator.userActivation.isActive)) return;
+      page.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{}); };
+    if(turns){ const f=document.createElement('div'); f.id='kFull'; f.setAttribute('role','button'); f.setAttribute('aria-label','Full screen'); f.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+      f.addEventListener('click', ()=>{ if(document.fullscreenElement) document.exitFullscreen(); else { goFull(); closeKeep(); } }); $('keepPanel').append(f); }
+    const turn=$('turnBtn'), upright=()=>innerHeight>innerWidth;
+    tap(turn, ()=>{ on(turn,false); goFull(); });
+    phoneBegin=()=>{ goFull(); setTimeout(()=>{ if(!upright()) return; on(turn,true); setTimeout(()=>on(turn,false), 6000); }, 900); };   // still upright: show how to turn it
+    addEventListener('resize', ()=>{ if(!upright()) on(turn,false); });
+
+    // ── said at the top, one under the other ──
+    const say=document.createElement('div'); say.id='phoneSay'; document.body.append(say); say.append(dlg, hint, $('ownOffer'));
+    const quiet=new Map();
+    const seenAs=(n,now)=>{ if(n.style.opacity==='1'){ quiet.delete(n); n.classList.remove('gone'); } else if(!quiet.has(n)) quiet.set(n,now); else if(now-quiet.get(n)>500) n.classList.add('gone'); };   // faded out: takes no room
+
+    // ── the can in hand, smaller than on a wide screen so the view stays clear: on its side between the maker and Spray, upright below Spray ──
+    function holdCan(){ const W=innerWidth, H=innerHeight, tall=upright(), px=2*0.9*Math.tan(camera.fov*Math.PI/360)/H, w=tall?78:Math.min(78,H*0.2);   // px: the size of one screen pixel at arm's length
+      viewCan.scale.setScalar(w*px); viewCan.position.x=(tall?W/2-64:71+w/2)*px; canY=(H/2-(tall?H-84:H*0.66)-1.41*w)*px; if(!spraying) viewCan.position.y=canY; }
+
+    // ── every frame; what can be done here is worked out a few times a second ──
+    let next=0, ink='', left=-1;
+    phoneTick=()=>{ const now=performance.now();
+      for(const f of fingers.values()) if(f.is==='move' && f.far>6) carry(f);
+      const m=shaping&&activeShape; chosen.visible=!!m;
+      if(m){ const g=m.geometry, b=g.boundingBox||(g.computeBoundingBox(),g.boundingBox), r=0.66*Math.max((b.max.x-b.min.x)*m.scale.x,(b.max.z-b.min.z)*m.scale.z); chosen.position.set(m.position.x, m.position.y+0.03, m.position.z); chosen.scale.set(r,1,r); }
+      if(shaping) placeRing.visible=!m && !!placeMarker;
+      if(now<next) return; next=now+120;
+      const free=!talking && !keepOpen && !shaping && !introActive; if(viewCan) holdCan();
+      on(sprayBtn, free && hasCan); on($('jumpBtn'), free); on($('talkBtn'), free && nearMachine);
+      on($('canBtn'), free && (paintShown || inv.length>1)); on($('makeBtn'), free && buildUnlocked);
+      const c='#'+COLORS[colorIdx].toString(16).padStart(6,'0'), l=Math.round(paint);
+      if(c!==ink||l!==left){ ink=c; left=l; hud.style.setProperty('--ink',c); hud.style.setProperty('--left',l+'%'); }
+      if(spraying && !slid && now-sprayAt>900){ slid=true; hintI18n('hintAimM'); }                // held still: say that the thumb can slide
+      seenAs(dlg,now); seenAs(hint,now); };
   }
 
   // ---------- state ----------
@@ -2008,7 +2238,7 @@ if(window.GVStore){ try{
       if(keys.KeyA) ix-=1;
       if(MOBILE){ ix+=moveS; iz+=moveF; }   // left joystick: analog forward/back + strafe
       const mag=Math.hypot(ix,iz); if(mag>1){ ix/=mag; iz/=mag; }
-      const sp=SPEED*((keys.ShiftLeft||keys.ShiftRight)?SPRINT:1);   // hold Shift = sprint (charge to breach a crystal)
+      const sp=SPEED*((keys.ShiftLeft||keys.ShiftRight||running)?SPRINT:1);   // hold Shift, or the phone's stick pushed past its ring = sprint (charge to breach a crystal)
       tx=(fx*iz + rx*ix)*sp;
       tz=(fz*iz + rz*ix)*sp;
     }
@@ -2195,7 +2425,7 @@ if(window.GVStore){ try{
       paint = Math.max(0, paint - PAINT_DRAIN);
       if(inv[activeSlot]){ inv[activeSlot].amt=paint; updateInvActive(); }
       if(!paintShown && paint<10) revealPaintHUD();       // running low → your kit tracker slides in
-      if(viewCan) viewCan.position.y = -0.34 + Math.sin(performance.now()*0.05)*0.01; // tiny shake
+      if(viewCan) viewCan.position.y = canY + Math.sin(performance.now()*0.05)*0.01; // tiny shake
       if(paint===0){
         let nx=-1; for(let d=1;d<=inv.length;d++){ const k=(activeSlot+d)%inv.length; if(inv[k] && inv[k].amt>0){ nx=k; break; } }   // next non-empty can among the six
         if(nx>=0){ activeSlot=nx; syncActive(); renderInv(); }   // auto-switch to your next can with paint
@@ -2237,9 +2467,8 @@ if(window.GVStore){ try{
       speak(t('u21Hello'), '▸ '+(MOBILE ? t('hintTalkM') : t('hintTalk')), (GV_LANG.en.ui&&GV_LANG.en.ui.u21Hello));
     }
     if(MOBILE){
-      const tb=$('talkBtn'); tb.style.display=(nearMachine||talking)?'block':'none'; tb.textContent=talking?'Leave':'Talk';
-      if(nearMachine && !talking) hintI18n('hintTalkM');
-      else if(!talking && md>12 && dlg.style.opacity!=='0') dlg.style.opacity=0;
+      phoneTick();
+      if(!talking && md>12 && dlg.style.opacity!=='0') dlg.style.opacity=0;
     } else if(nearMachine && !talking){ hintI18n('hintTalk'); }
     else if(!talking && md > 12 && dlg.style.opacity!=='0'){ dlg.style.opacity=0; }
   }
@@ -2323,8 +2552,7 @@ if(window.GVStore){ try{
   const bShapes=[]; let heldGhost=null, activeShape=null; const _fwd=new THREE.Vector3(), _brc=new THREE.Raycaster();
   let _provenance=[];   // txids this world derives from (set when loaded from chain) → PROVENANCE chunk at mint (fork lineage / royalty attribution)
   // activeShape = the un-painted shape you're building (arrange mode = can stowed, no painting).
-  // heldGhost   = activeShape while it follows your gaze (being carried). null once set down.
-  function setMode(){ const gb=document.getElementById('grabBtn'); if(gb){ gb.textContent = heldGhost ? 'Drop' : 'Grab'; gb.classList.toggle('down', !!heldGhost); } }
+  // heldGhost   = activeShape while the desktop editor's cursor drags it. null once set down.
   function placePoint(){ _fwd.set(0,0,-1).applyQuaternion(camera.quaternion); _brc.set(camera.position,_fwd);
     const h=_brc.intersectObject(ground)[0];
     if(h && h.distance<44) return h.point.clone();
@@ -2333,9 +2561,9 @@ if(window.GVStore){ try{
   function conjure(type){                                 // spawns at the clicked spot (or ahead of you); previous shape stays put
     const m=ghostMesh(type); const p=(typeof placeMarker!=='undefined'&&placeMarker)?placeMarker:placePoint();
     m.position.set(p.x,0,p.z); m.scale.setScalar(0.12);
-    scene.add(m); bShapes.push(m); activeShape=m; heldGhost=null; setMode();
-    if(shaping){ buildShapeTools(type); return; }          // stay in the editor — refresh controls for the new shape
-    showHint(MOBILE?'manifested — Grab to move · ◆ make to resize':'manifested — click-hold to move · scroll/◆ make to resize · Enter to paint'); }
+    scene.add(m); bShapes.push(m); activeShape=m; heldGhost=null;
+    if(shaping){ buildShapeTools(type); if(MOBILE) phoneConjured(); return; }          // stay in the editor — refresh controls for the new shape
+    showHint('manifested — click-hold to move · scroll/◆ make to resize · Enter to paint'); }
 
   // ---------- full shape control (per-axis / uniform / rotate) over the ACTIVE shape ----------
   const AXES={ box:[['W','x'],['H','y'],['D','z']], wall:[['W','x'],['H','y'],['T','z']],
@@ -2362,7 +2590,7 @@ if(window.GVStore){ try{
       scene.add(m); bShapes.push(m);
     }
     m.position.set(src.position.x+0.6, src.position.y, src.position.z+0.6);   // offset so it isn't hidden inside the original
-    activeShape=m; heldGhost=null; setMode();
+    activeShape=m; heldGhost=null;
     if(shaping) buildShapeTools(m.userData.type);
     scheduleSave(); showHint('⧉ cloned — grab to move');
   }
@@ -2386,14 +2614,14 @@ if(window.GVStore){ try{
     const box=document.getElementById('shapeTools'); box.innerHTML='';
     const mp=document.getElementById('matPanel'); mp.innerHTML=''; document.body.classList.remove('matpick');   // material picker lives in its own left panel — rebuilt fresh below, hidden by default
     // --- MAKE: pick a shape to manifest ahead of you ---
-    const mh=document.createElement('div'); mh.className='mkhdr'; mh.textContent=t('hdrMake'); box.appendChild(mh);
-    const grid=document.createElement('div'); grid.className='mkgrid';
+    const mh=document.createElement('div'); mh.className='mkhdr pc'; mh.textContent=t('hdrMake'); box.appendChild(mh);
+    const grid=document.createElement('div'); grid.className='mkgrid pc';
     BSHAPES.forEach((s,i)=>{ const b=document.createElement('div');
       b.className='pbtn'+(activeShape&&activeShape.userData.type===s?' on':'');
       b.innerHTML='<b>'+(i+1)+'</b>'+tw(LABELS[s]||s); b.addEventListener('click',()=>conjure(s)); grid.appendChild(b); });
     box.appendChild(grid);
     if(activeShape){                                        // --- SHAPE: tune the active shape before you paint it solid ---
-      const sh=document.createElement('div'); sh.className='mkhdr'; sh.textContent=t('hdrShape'); box.appendChild(sh);
+      const sh=document.createElement('div'); sh.className='mkhdr pc'; sh.textContent=t('hdrShape'); box.appendChild(sh);
       (AXES[type]||[]).forEach(([label,axis])=>{ const row=document.createElement('div'); row.className='srow';
         row.appendChild(sbtn('−',()=>scaleAxis(axis,1/1.12)));
         const s=document.createElement('span'); s.textContent=tw(label); row.appendChild(s);
@@ -2419,7 +2647,7 @@ if(window.GVStore){ try{
       r.appendChild(sbtn('↺',()=>rotY(-Math.PI/12))); r.appendChild(sbtn('↻',()=>rotY(Math.PI/12)));
       r.appendChild(sbtn('◣',()=>lean(Math.PI/12)));  r.appendChild(sbtn('◢',()=>lean(-Math.PI/12))); box.appendChild(r);
       const d=document.createElement('div'); d.className='srow'; d.appendChild(sbtn(t('btnReset'),resetShape,'wide')); d.appendChild(sbtn(t('btnClone'),cloneActive,'wide')); box.appendChild(d);
-      const dl=document.createElement('div'); dl.className='srow'; dl.appendChild(sbtn(t('btnDelete'), ()=>{ if(activeShape) deleteShape(activeShape); }, 'wide')); box.appendChild(dl);   // remove this object from the world (undoable)
+      const dl=document.createElement('div'); dl.className='srow pc'; dl.appendChild(sbtn(t('btnDelete'), ()=>{ if(activeShape) deleteShape(activeShape); }, 'wide')); box.appendChild(dl);   // remove this object from the world (undoable)
       // (base colour swatches moved into the Materials panel — see #matPanel below — to keep the conjuring HUD short)
       if(activeShape.userData.tex && (STONES[activeShape.userData.tex]||WOODS[activeShape.userData.tex])){   // rotate the grain/pattern 90° (stone & wood only)
         const tr=document.createElement('div'); tr.className='srow';
@@ -2437,7 +2665,7 @@ if(window.GVStore){ try{
       anr.appendChild(sbtn((activeShape.userData.bob?'✓ ':'')+t('btnBob'), ()=>{ const m=activeShape; m.userData.bob=!m.userData.bob; buildShapeTools(m.userData.type); scheduleSave(); },'wide'));
       anr.appendChild(sbtn((activeShape.userData.spin?'✓ ':'')+t('btnRotate'), ()=>{ const m=activeShape; m.userData.spin=!m.userData.spin; buildShapeTools(m.userData.type); scheduleSave(); },'wide'));
       box.appendChild(anr);
-      const cr=document.createElement('div'); cr.className='srow';   // ◼ Materials — the SOLID's finish (plain · metal · stone · wood…); crystal gems are cycled via ◆ Crystalize
+      const cr=document.createElement('div'); cr.className='srow pc';   // ◼ Materials — the SOLID's finish (plain · metal · stone · wood…); crystal gems are cycled via ◆ Crystalize
       cr.appendChild(sbtn(t('btnMaterials'), ()=>{ solidPickerOpen=!solidPickerOpen; if(activeShape) buildShapeTools(activeShape.userData.type); },'wide'));   // open/close the material picker grid
       box.appendChild(cr);
       if(activeShape.userData.painted && !activeShape.userData.crystal){   // 💰 SELL (mint) + FREE channel (download / share link) for THIS painted solid
@@ -2466,23 +2694,23 @@ if(window.GVStore){ try{
       if(solidPickerOpen && activeShape && !activeShape.userData.crystal){   // ◼ Materials → colour + material picker in its OWN left panel (#matPanel), never growing the conjuring panel
         document.body.classList.add('matpick');
         // ── base colour (relocated here from the conjuring panel) ──
-        const ch=document.createElement('div'); ch.className='mkhdr'; ch.textContent=t('hdrColour'); mp.appendChild(ch);
-        const bcr=document.createElement('div'); bcr.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;';
+        const ch=document.createElement('div'); ch.className='mkhdr pc'; ch.textContent=t('hdrColour'); mp.appendChild(ch);
+        const bcr=document.createElement('div'); bcr.className='mprow'; bcr.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;';
         const curBase=activeShape.userData.base!=null?activeShape.userData.base:0x0c1526, bsw=[];
         BASE_PAL.forEach(hx=>{ const cc=new THREE.Color(hx); q332(cc); const q=cc.getHex(), hs='#'+('000000'+q.toString(16)).slice(-6);
-          const sw=document.createElement('div'); sw._q=q;
+          const sw=document.createElement('div'); sw.className='msw'; sw._q=q;
           sw.style.cssText='width:20px;height:20px;border-radius:4px;cursor:pointer;background:'+hs+';border:2px solid '+(q===curBase?'#fff':'rgba(255,255,255,.25)')+';';
           sw.addEventListener('click',()=>{ setBaseColor(hs); bsw.forEach(s=>s.style.borderColor=(s._q===q?'#fff':'rgba(255,255,255,.25)')); });
           bsw.push(sw); bcr.appendChild(sw); });
         mp.appendChild(bcr);
-        const mh2=document.createElement('div'); mh2.className='mkhdr'; mh2.textContent=t('hdrMaterial'); mh2.style.marginTop='8px'; mp.appendChild(mh2);
-        const grid=document.createElement('div'); grid.style.cssText='margin-top:2px;';
+        const mh2=document.createElement('div'); mh2.className='mkhdr pc'; mh2.textContent=t('hdrMaterial'); mh2.style.marginTop='8px'; mp.appendChild(mh2);
+        const grid=document.createElement('div'); grid.className='mpgrid'; grid.style.cssText='margin-top:2px;';
         const cur=activeShape.userData.tex||0;
         const addCat=(label,entries)=>{
-          const lb=document.createElement('div'); lb.textContent=label; lb.style.cssText='font:700 10px system-ui;letter-spacing:.12em;color:#8fa6cc;margin:6px 0 3px;'; grid.appendChild(lb);
-          const row=document.createElement('div'); row.style.cssText='display:flex;flex-wrap:wrap;gap:4px;';
+          const lb=document.createElement('div'); lb.className='mpcat'; lb.textContent=label; lb.style.cssText='font:700 10px system-ui;letter-spacing:.12em;color:#8fa6cc;margin:6px 0 3px;'; grid.appendChild(lb);
+          const row=document.createElement('div'); row.className='mprow'; row.style.cssText='display:flex;flex-wrap:wrap;gap:4px;';
           entries.forEach(([tx,m])=>{ const t=+tx, hx=(m.col!=null?m.col:0x2a3550), hs='#'+('000000'+(hx>>>0).toString(16)).slice(-6);
-            const sw=document.createElement('div'); sw.title=tw(m.n); sw.style.cssText='width:22px;height:22px;border-radius:4px;cursor:pointer;background:'+hs+';border:2px solid '+(cur===t?'#fff':'rgba(255,255,255,.22)')+';';
+            const sw=document.createElement('div'); sw.className='msw'; sw.title=tw(m.n); sw.style.cssText='width:22px;height:22px;border-radius:4px;cursor:pointer;background:'+hs+';border:2px solid '+(cur===t?'#fff':'rgba(255,255,255,.22)')+';';
             sw.addEventListener('click',()=>{ applySolid(activeShape,t); buildShapeTools(activeShape.userData.type); });
             row.appendChild(sw); });
           grid.appendChild(row);
@@ -2492,30 +2720,27 @@ if(window.GVStore){ try{
         addCat(t('catStone'),Object.entries(STONES));
         addCat(t('catWood'), Object.entries(WOODS));
         mp.appendChild(grid);
-        const dn=document.createElement('div'); dn.className='srow'; dn.style.marginTop='8px';
+        const dn=document.createElement('div'); dn.className='srow pc'; dn.style.marginTop='8px';
         dn.appendChild(sbtn(t('btnDone'), ()=>{ solidPickerOpen=false; if(activeShape) buildShapeTools(activeShape.userData.type); }, 'done')); mp.appendChild(dn);
       }
     }
-    const close=document.createElement('div'); close.className='srow';
+    const close=document.createElement('div'); close.className='srow pc';
     close.appendChild(sbtn(t('btnClose'),closeShape,'done')); box.appendChild(close);
+    if(MOBILE) phoneMake(type);
   }
   // MANIFEST mode = the free-cursor editor (HUD open). PAINT mode = first-person, pointer-locked, spray.
   function openShape(){ shaping=true; document.body.classList.add('shaping'); buildShapeTools(activeShape?activeShape.userData.type:null);
     if(!MOBILE) document.exitPointerLock();               // free the cursor — you build by clicking
-    showHint(MOBILE?'manifest — tap a shape to place it ahead · Grab to move · ✕ close to paint':'manifest — click the ground for a spot, then a shape · drag to look · click-hold to move · right-click to paint'); }
-  function closeShape(){ shaping=false; solidPickerOpen=false; document.body.classList.remove('shaping','matpick');   // leave the editor → first-person PAINT mode; also close the material picker
+    if(!MOBILE) showHint('manifest — click the ground for a spot, then a shape · drag to look · click-hold to move · right-click to paint'); }
+  function closeShape(){ shaping=false; solidPickerOpen=false; document.body.classList.remove('shaping','matpick','mkmore');   // leave the editor → first-person PAINT mode; also close the material picker
     const _mp=document.getElementById('matPanel'); if(_mp) _mp.innerHTML='';
-    activeShape=null; heldGhost=null; setMode(); placeMarker=null; if(placeRing) placeRing.visible=false;
+    activeShape=null; heldGhost=null; placeMarker=null; if(placeRing) placeRing.visible=false;
     if(!MOBILE) el.requestPointerLock();
     if(hasCan) hintI18n('hintPaint','hintPaintM'); }
   addEventListener('keydown', e=>{ if(e.code==='KeyE' && buildUnlocked && !talking && !keepOpen){ e.preventDefault(); shaping?closeShape():openShape(); } });
   addEventListener('keydown', e=>{ if(e.code==='Enter' && shaping && !talking){ e.preventDefault(); closeShape(); } });
   document.getElementById('shapeTab').addEventListener('click', openShape);
 
-  function tryGrab(){                                     // mobile Grab button — pick up the shape under the crosshair
-    ray.setFromCamera(CENTER,camera); const h=ray.intersectObjects(bShapes,false)[0];
-    if(h && h.object){ activeShape=h.object; heldGhost=h.object; setMode();   // grab ANY placed shape (ghost or committed) to move/edit it
-      if(shaping) buildShapeTools(activeShape.userData.type); } }
 
   // ---- desktop free-cursor editor: drag empty space to look, click ground for a spot, click-hold a shape to move it ----
   const placeRing=new THREE.Mesh(new THREE.RingGeometry(0.34,0.5,40).rotateX(-Math.PI/2),
@@ -2530,7 +2755,7 @@ if(window.GVStore){ try{
   let dragMode=null, dragX=0, dragY=0, dragMoved=0;
   el.addEventListener('pointerdown', e=>{ if(MOBILE || !shaping || e.button!==0) return;
     const hs=_pick(e,bShapes);
-    if(hs){ activeShape=hs.object; heldGhost=hs.object; setMode(); buildShapeTools(activeShape.userData.type); dragMode='move'; }   // click ANY placed shape to select/move/edit it
+    if(hs){ activeShape=hs.object; heldGhost=hs.object; buildShapeTools(activeShape.userData.type); dragMode='move'; }   // click ANY placed shape to select/move/edit it
     else dragMode='look';
     dragX=e.clientX; dragY=e.clientY; dragMoved=0; try{ el.setPointerCapture(e.pointerId); }catch(_){} });
   el.addEventListener('pointermove', e=>{ if(MOBILE || !shaping || !dragMode) return;
@@ -2539,15 +2764,15 @@ if(window.GVStore){ try{
     else if(dragMode==='move' && heldGhost){ const g=_pick(e,[ground]); if(g) heldGhost.position.set(g.point.x,heldGhost.position.y,g.point.z); }
     dragX=e.clientX; dragY=e.clientY; });
   el.addEventListener('pointerup', e=>{ if(MOBILE || !shaping) return;
-    if(dragMode==='move'){ heldGhost=null; setMode(); if(dragMoved>3) scheduleSave(); }   // persist a moved shape
+    if(dragMode==='move'){ heldGhost=null; if(dragMoved>3) scheduleSave(); }   // persist a moved shape
     else if(dragMode==='look' && dragMoved<5){            // a click on empty ground → set the spot & deselect
-      const g=_pick(e,[ground]); if(g){ setPlaceMarker(g.point); activeShape=null; heldGhost=null; setMode(); buildShapeTools(null); } }
+      const g=_pick(e,[ground]); if(g){ setPlaceMarker(g.point); activeShape=null; heldGhost=null; buildShapeTools(null); } }
     dragMode=null; try{ el.releasePointerCapture(e.pointerId); }catch(_){} });
 
   // ---------- top "Keep / Immortalize" HUD — save, reload, and (soon) mint your world ----------
   let keepOpen=false;
   const _kNote=()=>document.getElementById('kNote');
-  function openKeep(){ keepOpen=true; document.body.classList.add('keep'); _kNote().textContent=''; updateWorldNameUI();
+  function openKeep(){ if(MOBILE){ phoneRest(); showHint(''); } keepOpen=true; document.body.classList.add('keep'); _kNote().textContent=''; updateWorldNameUI();
     if(!MOBILE) document.exitPointerLock(); }
   function closeKeep(){ keepOpen=false; document.body.classList.remove('keep');
     if(!MOBILE) el.requestPointerLock(); }
@@ -2556,6 +2781,7 @@ if(window.GVStore){ try{
   // ── ⏻ Exit → merch ad interstitial → the splash (world stays saved; tap Resume to come back) ──
   const MERCH_URL='https://grafverse-shop.fourthwall.com/';   // our Fourthwall shop → the ⏻ Exit ad's 🛍 Shop button + artwork link
   function exitGame(){
+    if(MOBILE) closeKeep();                                             // a phone's Exit is in the menu
     keepOpen=true;                                                      // pause movement while the ad is up
     if(!MOBILE && document.exitPointerLock) document.exitPointerLock();
     if(MERCH_URL){ const sh=$('adShop'), ar=$('adArt'); if(sh) sh.href=MERCH_URL; if(ar) ar.href=MERCH_URL; }
@@ -2567,7 +2793,7 @@ if(window.GVStore){ try{
     const sp=$('splash'); if(sp) sp.classList.remove('hidden');
     if(MOBILE){ const mu=$('mobileUI'); if(mu) mu.style.display='none'; } else if(document.exitPointerLock) document.exitPointerLock();
   }
-  { const eb=$('exitBtn'); if(eb){ eb.addEventListener('click', exitGame); eb.addEventListener('touchstart', e=>{ e.preventDefault(); e.stopPropagation(); exitGame(); }, {passive:false}); }
+  { const eb=$('exitBtn'); if(eb){ eb.addEventListener('click', exitGame); }
     const ac=$('adContinue'); if(ac) ac.addEventListener('click', _exitToSplash); }
   document.getElementById('kSave').addEventListener('click', saveToServer);   // ☁ Save = persist to the server (updatable + shareable link). Local working state still auto-saves; .bmf export is the LOCAL file save.
   document.getElementById('kReload').addEventListener('click', async ()=>{ await saveWorld(); location.reload(); });   // await: the reload must not outrun the write
@@ -2892,7 +3118,7 @@ if(window.GVStore){ try{
   function dropSolidAtPlayer(sd){                                 // place a solid IN the current world: on the ground in front of the player, auto-rested (bottom at surface), selected
     const p=placePoint(); sd.p=[p.x, 0, p.z]; unlockBuild(true);
     const m=addShapeFromData(sd);
-    if(m){ try{ m.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(m); if(isFinite(bb.min.y)) m.position.y-=bb.min.y; }catch(_){} activeShape=m; heldGhost=null; setMode(); }
+    if(m){ try{ m.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(m); if(isFinite(bb.min.y)) m.position.y-=bb.min.y; }catch(_){} activeShape=m; heldGhost=null; }
     return m;
   }
   async function importSoloAtom(txid){
@@ -3290,11 +3516,11 @@ if(window.GVStore){ try{
   // scheduleSave() + the save/load system live with world-storage, below.
   function revealPaintHUD(){ if(paintShown)return; paintShown=true;   // the left-edge kit inventory slides in
     invEl.style.display='flex'; invEl.style.opacity=1; renderInv();
-    showHint(MOBILE?'your kit (left edge) — how much paint you have left':'your kit, left edge — how much paint you have left'); }
+    if(!MOBILE) showHint('your kit, left edge — how much paint you have left'); }
   function unlockBuild(quiet){ if(buildUnlocked)return; buildUnlocked=true;   // the manifest tool wakes up the builder in you
     walletEl.style.opacity=1; renderWallet();          // sats wallet
     revealPaintHUD();                                  // make sure the kit is showing too
-    document.body.classList.add('building'); setMode();
+    document.body.classList.add('building');
     if(quiet) return;                                  // quiet (unlocked by LOADING a world) → don't pop the manifest over the fresh view
     openShape();                                       // the Manifest HUD appears and the can holsters
     showHint(MOBILE?'manifest — tap a shape to place it · this was the last one\'s':'manifest — click the ground, then a shape · this was the last one\'s'); }
@@ -3303,7 +3529,6 @@ if(window.GVStore){ try{
   addEventListener('keydown',e=>{ if(e.code==='KeyC' && buildUnlocked && !talking && inv.length>1){ e.preventDefault();
     activeSlot=(activeSlot+1)%inv.length; syncActive(); renderInv(); } });   // C = switch to your other can
   function bTick(){
-    if(heldGhost && !keepOpen && (MOBILE || !shaping)){ const p=placePoint(); heldGhost.position.x=p.x; heldGhost.position.z=p.z; }   // mobile Grab follows gaze; desktop editor drags with the cursor instead
     for(const m of bShapes){ const u=m.userData; const t=u.target;
       if(u.grow<1){ u.grow=Math.min(1,u.grow+0.09); const e=1-Math.pow(1-u.grow,3); _vsc.copy(t).multiplyScalar(0.12+0.88*e); m.scale.copy(_vsc); }
       else m.scale.copy(t); } }
@@ -3569,19 +3794,21 @@ if(window.GVStore){ try{
     (Array.isArray(m.material)?m.material:[m.material]).forEach(mt=>mt&&mt.dispose&&mt.dispose());
     if(m.userData.surfaces) m.userData.surfaces.forEach(s=>{ if(s&&s.tex) s.tex.dispose(); });
     m.children.forEach(ch=>{ if(ch.geometry) ch.geometry.dispose(); if(ch.material)(Array.isArray(ch.material)?ch.material:[ch.material]).forEach(mt=>mt&&mt.dispose&&mt.dispose()); }); }
-  function clearShapes(){ for(const m of bShapes) _disposeShape(m); bShapes.length=0; activeShape=null; heldGhost=null; placeMarker=null; if(placeRing) placeRing.visible=false; setMode(); }
+  function clearShapes(){ for(const m of bShapes) _disposeShape(m); bShapes.length=0; activeShape=null; heldGhost=null; placeMarker=null; if(placeRing) placeRing.visible=false; }
   function deleteShape(m){                                                  // remove ANY object (solid / crystal / fractal / ghost) from the world — undoable via history
     if(!m) return; const i=bShapes.indexOf(m); if(i>=0) bShapes.splice(i,1);
     try{ _disposeShape(m); }catch(_){ try{ scene.remove(m); }catch(__){} }
     if(activeShape===m) activeShape=null; if(heldGhost===m) heldGhost=null;
-    placeMarker=null; if(placeRing) placeRing.visible=false; setMode(); if(shaping) buildShapeTools(null); scheduleSave();
+    placeMarker=null; if(placeRing) placeRing.visible=false; if(shaping) buildShapeTools(null); scheduleSave();
   }
   function restoreShapes(shapes){ clearShapes(); (shapes||[]).forEach(addShapeFromData); if(shaping) buildShapeTools(null); }
   function _shapesJSON(){ try{ return JSON.stringify(serializeWorld().shapes); }catch(_){ return _snap; } }
   function recordHistory(){ const s=_shapesJSON(); if(s===_snap) return; if(_snap!=null){ _hist.push(_snap); if(_hist.length>80) _hist.shift(); } _snap=s; _redoStk.length=0; refreshUndo(); }
   function undo(){ if(!_hist.length){ showHint('nothing to undo'); return; } _redoStk.push(_snap); _snap=_hist.pop(); restoreShapes(JSON.parse(_snap)); saveWorld(); refreshUndo(); showHint('↶ undone'); }
   function redoAct(){ if(!_redoStk.length) return; _hist.push(_snap); _snap=_redoStk.pop(); restoreShapes(JSON.parse(_snap)); saveWorld(); refreshUndo(); showHint('↷ redone'); }
-  function refreshUndo(){ const u=$('undoBtn'), r=$('redoBtn'); if(u) u.style.opacity=_hist.length?'1':'.3'; if(r) r.style.opacity=_redoStk.length?'1':'.3'; }
+  function refreshUndo(){ const u=$('undoBtn'), r=$('redoBtn'); if(u) u.style.opacity=_hist.length?'1':'.3'; if(r) r.style.opacity=_redoStk.length?'1':'.3';
+    if(u) u.classList.toggle('off',!_hist.length); if(r) r.classList.toggle('off',!_redoStk.length); }     // .off: a phone shows neither until it can do something
+
   { const u=$('undoBtn'), r=$('redoBtn'); if(u) u.addEventListener('click',undo); if(r) r.addEventListener('click',redoAct); }
   addEventListener('keydown', e=>{ if(!buildUnlocked||talking) return;
     if((e.ctrlKey||e.metaKey) && e.code==='KeyZ'){ e.preventDefault(); (e.shiftKey?redoAct:undo)(); }
