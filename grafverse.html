@@ -2944,6 +2944,7 @@ if(window.GVStore){ try{
     }catch(e){ _kNote().textContent='Save to server failed: '+(e.message||e); }
   }
   async function openSharedWorld(id){                                     // opened via ?w=<id> — fetch the shared world + drop the visitor into it
+    const empty=!bShapes.length;                                          // nothing of the visitor's own stood here
     { const g=$('splash')&&$('splash').querySelector('.go'); if(g) g.textContent='Loading your world…'; const rb=$('resumeBtn'); if(rb) rb.style.display='none'; }   // load state, not "tap to begin" — we auto-enter below
     const shares=sharesGet(); setMyShare(shares[id]?id:'');               // YOUR shared world → Share = update · someone else's → editing forks to a NEW link
     try{
@@ -2960,6 +2961,7 @@ if(window.GVStore){ try{
         }catch(err){ importScene(bytes); saveWorld(); _kNote().textContent='Loaded the free content ('+(err.message||err)+').'; }
       }
       else { const additive=!(dec.ground&&dec.ground.length) && bShapes.length>0; importScene(bytes, additive); saveWorld(); }   // no-ground share (a solo) while in a world → ADD it · else load (replace)
+      if(empty){ _hist.length=0; refreshUndo(); }                          // the world as it opened is where undo starts
       _dropIntoWorld();                                                    // ← world composited → land straight in it, no splash tap
     }catch(e){ showHint('Couldn’t load that shared world: '+(e.message||e)); if($('splash')) $('splash').classList.remove('hidden'); }
   }
