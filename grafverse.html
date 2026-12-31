@@ -206,6 +206,7 @@
   .chip:active{background:rgba(56,120,210,.95);}
   body.mtalk #chips{display:flex;}
   body.mtalk #dialogue{top:54px;bottom:auto;max-height:44vh;overflow-y:auto;touch-action:pan-y;pointer-events:auto;}
+  body.mtalk #hint{bottom:calc(var(--chips,34vh) + 4px);}                        /* just above the choices, however many (--chips: their height) */
 
   /* ═══ PHONE ═══ html.phone is set with MOBILE. Laid out as phone games lay theirs out: the left thumb walks, the right thumb
      looks and sprays, what is in hand sits at the bottom centre, the menu at the top left. A button that can do nothing now is
@@ -1989,6 +1990,7 @@ if(window.GVStore){ try{
     addCan(ci, 100);                                        // full can of the chosen colour → inventory (becomes active)
     say('_comingup',''); buildChips();
   }
+  new ResizeObserver(()=>document.body.style.setProperty('--chips', $('chips').offsetHeight+'px')).observe($('chips'));   // the hint sits just above them
   function enterTalk(){
     if(talking) return; if(MOBILE) phoneRest(); talking=true;
     buildChips(); document.body.classList.add('mtalk');
