@@ -51,11 +51,11 @@
   .langWrap::after{content:"▾";position:absolute;right:11px;color:#9fb4d8;font-size:11px;pointer-events:none}
 
   .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:22px 0}
-  h1{font-size:clamp(40px,8.4vw,80px);font-weight:900;letter-spacing:-.035em;line-height:.94;color:#fff;text-wrap:balance;max-width:15ch}
+  h1{font-size:clamp(40px,min(8.4vw,11.5svh),80px);font-weight:900;letter-spacing:-.035em;line-height:.94;color:#fff;text-wrap:balance;max-width:15ch}
   .paint{color:#0a0d14;padding:0 .1em;background:linear-gradient(100deg,var(--mag),var(--tang) 55%,var(--lime));
          border-radius:8px;box-shadow:0 8px 26px rgba(255,90,150,.38);transform:rotate(-2deg);
          display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  .art{display:block;width:100%;max-width:960px;max-height:52svh;height:auto;object-fit:contain;border-radius:16px;
+  .art{display:block;width:min(100%,960px,clamp(150px,100svh - 440px,52svh)*1920/1072);height:auto;border-radius:16px;   /* leaves room for the button on a short screen */
        box-shadow:0 28px 80px rgba(0,0,0,.6),0 0 0 1px rgba(120,170,255,.12)}
   .say{color:var(--dim);font-size:clamp(15px,2vw,18px);font-style:italic;max-width:26em;text-wrap:balance}
 
@@ -116,7 +116,7 @@
 
     <div class="mid">
       <h1>Paint a dead moon to <span class="paint">life</span>.</h1>
-      <img class="art" src="grafverse-splash.jpg" width="1200" height="750" alt="grafverse — a first-person view of a dead moon being spray-painted to life in colour">
+      <img class="art" src="grafverse-splash.jpg" width="1920" height="1072" alt="grafverse — a first-person view of a dead moon being spray-painted to life in colour">
       <p class="say" id="tag">You are what you paint. Paint what you are.</p>
     </div>
 
